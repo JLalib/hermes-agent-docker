@@ -1,0 +1,37 @@
+services:
+  hermes-agent:
+    image: nousresearch/hermes-agent:latest
+    container_name: hermes-agent
+    restart: unless-stopped
+    user: "${HERMES_UID}:${HERMES_GID}"
+    environment:
+      - TZ=${TZ:-UTC}
+      - HERMES_UID=${HERMES_UID}
+      - HERMES_GID=${HERMES_GID}
+      - API_SERVER_HOST=${API_SERVER_HOST:-127.0.0.1}
+      - API_SERVER_KEY=${API_SERVER_KEY:-}
+      - TERMINAL_LIFETIME_SECONDS=300
+    volumes:
+      - hermes-data:/home/hermes/.hermes
+      - hermes-logs:/home/hermes/logs
+      - /etc/localtime:/etc/localtime:ro
+    ports:
+      - "127.0.0.1:9119:9119"
+    healthcheck:
+      test: ["CMD", "hermes", "doctor"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - hermes-network
+
+volumes:
+  hermes-data:
+    driver: local
+  hermes-logs:
+    driver: local
+
+networks:
+  hermes-network:
+    driver: bridge
